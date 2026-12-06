@@ -11,6 +11,12 @@
   </p>
 
   <p>
+    <a href="https://nrn-24-7-uptimer.vercel.app" target="_blank" rel="noopener noreferrer">
+      <img src="https://img.shields.io/badge/Live_App-nrn--24--7--uptimer.vercel.app-22C55E?style=for-the-badge&logo=vercel&logoColor=white" alt="Live App" />
+    </a>
+  </p>
+
+  <p>
     <img src="https://img.shields.io/badge/React-19-2BABC4?style=for-the-badge&logo=react&logoColor=white" alt="React 19" />
     <img src="https://img.shields.io/badge/TypeScript-5.8-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
     <img src="https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
