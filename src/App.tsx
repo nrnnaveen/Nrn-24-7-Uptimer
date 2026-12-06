@@ -193,7 +193,12 @@ function ProtectedDashboard() {
           path="/analytics"
           element={<AnalyticsPage monitors={monitors} />}
         />
-        <Route path="/settings" element={<SettingsPage />} />
+        <Route
+          path="/settings"
+          element={
+            profile?.is_admin ? <SettingsPage /> : <Navigate to="/" replace />
+          }
+        />
         <Route
           path="/admin"
           element={

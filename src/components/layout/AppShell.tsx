@@ -24,7 +24,6 @@ const NAV_ITEMS = [
   { to: '/monitors', label: 'My Monitors', icon: Globe },
   { to: '/history', label: 'Monitoring History', icon: History },
   { to: '/analytics', label: 'Analytics', icon: BarChart3 },
-  { to: '/settings', label: 'Settings', icon: Settings },
 ];
 
 interface AppShellProps {
@@ -107,7 +106,11 @@ export function AppShell({
   })();
 
   const navItems = profile?.is_admin
-    ? [...NAV_ITEMS, { to: '/admin', label: 'Admin Hub', icon: Shield }]
+    ? [
+        ...NAV_ITEMS,
+        { to: '/settings', label: 'Settings', icon: Settings },
+        { to: '/admin', label: 'Admin Hub', icon: Shield },
+      ]
     : NAV_ITEMS;
 
   const sidebarContent = (
