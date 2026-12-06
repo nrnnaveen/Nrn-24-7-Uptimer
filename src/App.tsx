@@ -20,10 +20,12 @@ import { MonitorDetailPage } from '@/pages/MonitorDetailPage';
 import { HistoryPage } from '@/pages/HistoryPage';
 import { AnalyticsPage } from '@/pages/AnalyticsPage';
 import { SettingsPage } from '@/pages/SettingsPage';
+import { AdminPage } from '@/pages/AdminPage';
+import { Button } from '@/components/ui/button';
 import type { Monitor, MonitorFormInput } from '@/types/database';
 
 function ProtectedDashboard() {
-  const { profile } = useAuth();
+  const { profile, signOut } = useAuth();
   const navigate = useNavigate();
   const {
     monitors,
@@ -105,6 +107,24 @@ function ProtectedDashboard() {
 
   const tz = profile?.timezone;
 
+  if (profile?.is_blocked) {
+    return (
+      <div className="min-h-screen bg-[#101820] flex items-center justify-center px-4">
+        <div className="max-w-md w-full rounded-xl border border-[#EF4444]/30 bg-[#171E26] p-6 text-center space-y-4">
+          <h1 className="text-base font-semibold text-[#EF4444]">
+            Account Restricted
+          </h1>
+          <p className="text-xs text-[#9AA7B2]">
+            Your account has been restricted by an administrator. Your active monitors have been paused.
+          </p>
+          <Button variant="outline" size="sm" onClick={signOut}>
+            Sign Out
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <AppShell
       onAddMonitor={openAddModal}
@@ -174,6 +194,12 @@ function ProtectedDashboard() {
           element={<AnalyticsPage monitors={monitors} />}
         />
         <Route path="/settings" element={<SettingsPage />} />
+        <Route
+          path="/admin"
+          element={
+            profile?.is_admin ? <AdminPage /> : <Navigate to="/" replace />
+          }
+        />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 

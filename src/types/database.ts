@@ -7,8 +7,21 @@ export interface Profile {
   default_interval_minutes: IntervalMinutes;
   timezone: string;
   auto_refresh_seconds: 0 | 15 | 30 | 60;
+  is_admin: boolean;
+  is_blocked: boolean;
+  max_monitors: number;
   created_at: string;
   updated_at: string;
+}
+
+export interface AdminUserRow {
+  id: string;
+  email: string;
+  is_admin: boolean;
+  is_blocked: boolean;
+  max_monitors: number;
+  monitor_count: number;
+  created_at: string;
 }
 
 export interface Monitor {

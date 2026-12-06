@@ -11,6 +11,7 @@ import {
   Menu,
   Plus,
   Settings,
+  Shield,
   X,
 } from 'lucide-react';
 import { BRAND } from '@/config/brand';
@@ -105,6 +106,10 @@ export function AppShell({
     );
   })();
 
+  const navItems = profile?.is_admin
+    ? [...NAV_ITEMS, { to: '/admin', label: 'Admin Hub', icon: Shield }]
+    : NAV_ITEMS;
+
   const sidebarContent = (
     <div className="flex h-full flex-col justify-between">
       <div>
@@ -123,7 +128,7 @@ export function AppShell({
         </div>
 
         <nav className="p-3 space-y-1">
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const Icon = item.icon;
             return (
               <NavLink
