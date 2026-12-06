@@ -83,5 +83,5 @@ flowchart LR
 ---
 
 <div align="center">
-  <sub>Built with React, TypeScript, and Supabase · <strong>Nrn 24/7 Uptime</strong></sub>
+  <sub>Developed By Naveen · <strong>Nrn 24/7 Uptime</strong></sub>
 </div>
