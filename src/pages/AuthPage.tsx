@@ -111,15 +111,12 @@ export function AuthPage() {
       <div className="w-full max-w-md space-y-6">
         {/* Brand Header */}
         <div className="flex flex-col items-center text-center space-y-2">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#2BABC4]/15 border border-[#2BABC4]/30 text-[#2BABC4]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#171E26] border border-[#26323F] text-[#2BABC4]">
             <Activity className="h-5 w-5" />
           </div>
-          <h1 className="text-xl font-semibold tracking-tight text-[#F5F7FA]">
+          <h1 className="text-lg font-semibold tracking-tight text-[#F5F7FA]">
             {BRAND.name}
           </h1>
-          <p className="text-xs text-[#9AA7B2] max-w-xs">
-            {BRAND.description}
-          </p>
         </div>
 
         {!isSupabaseConfigured && (
@@ -140,20 +137,16 @@ export function AuthPage() {
         <Card>
           <CardHeader>
             <CardTitle className="text-base">
-              {activeMode === 'signin' && 'Sign in to your account'}
-              {activeMode === 'signup' && `Create a ${BRAND.name} account`}
-              {activeMode === 'forgot' && 'Reset your password'}
-              {activeMode === 'update_password' && 'Set a new password'}
+              {activeMode === 'signin' && 'Sign in'}
+              {activeMode === 'signup' && `Create ${BRAND.name} account`}
+              {activeMode === 'forgot' && 'Reset password'}
+              {activeMode === 'update_password' && 'Set new password'}
             </CardTitle>
             <CardDescription>
-              {activeMode === 'signin' &&
-                'Monitor your deployed applications 24/7 from the cloud.'}
-              {activeMode === 'signup' &&
-                'Start monitoring your Render and web apps in under a minute.'}
-              {activeMode === 'forgot' &&
-                'Enter your email and we will send you a password reset link.'}
-              {activeMode === 'update_password' &&
-                'Choose a strong password for your account.'}
+              {activeMode === 'signin' && 'Enter your email and password.'}
+              {activeMode === 'signup' && 'Enter your email and a password.'}
+              {activeMode === 'forgot' && 'We will send a reset link to your email.'}
+              {activeMode === 'update_password' && 'Enter your new password.'}
             </CardDescription>
           </CardHeader>
 

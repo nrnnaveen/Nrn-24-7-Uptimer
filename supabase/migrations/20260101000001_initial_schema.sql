@@ -204,3 +204,11 @@ CREATE POLICY "Users can view own monitor events"
   ON public.monitor_events FOR SELECT
   TO authenticated
   USING (auth.uid() = user_id);
+
+-- 7. Explicit table & schema grants for authenticated and service_role
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+GRANT SELECT, UPDATE ON public.profiles TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.monitors TO authenticated;
+GRANT SELECT ON public.monitor_checks TO authenticated;
+GRANT SELECT ON public.monitor_events TO authenticated;
+GRANT ALL ON public.profiles, public.monitors, public.monitor_checks, public.monitor_events TO service_role;

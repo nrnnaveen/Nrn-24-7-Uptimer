@@ -11,11 +11,11 @@ import {
   Trash2,
 } from 'lucide-react';
 import {
-  Area,
-  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
+  Line,
+  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -363,15 +363,9 @@ export function MonitorDetailPage({
               <CardTitle>Response Time (ms)</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="h-64 w-full">
+              <div className="h-60 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={responseSeries}>
-                    <defs>
-                      <linearGradient id="respGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#2BABC4" stopOpacity={0.35} />
-                        <stop offset="95%" stopColor="#2BABC4" stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
+                  <LineChart data={responseSeries}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#26323F" />
                     <XAxis
                       dataKey="time"
@@ -395,15 +389,15 @@ export function MonitorDetailPage({
                         color: '#F5F7FA',
                       }}
                     />
-                    <Area
+                    <Line
                       type="monotone"
                       dataKey="responseMs"
                       name="Response Time"
                       stroke="#2BABC4"
                       strokeWidth={2}
-                      fill="url(#respGrad)"
+                      dot={false}
                     />
-                  </AreaChart>
+                  </LineChart>
                 </ResponsiveContainer>
               </div>
             </CardContent>
@@ -412,10 +406,10 @@ export function MonitorDetailPage({
           {/* Successful vs Failed Checks */}
           <Card>
             <CardHeader>
-              <CardTitle>Successful vs Failed Checks</CardTitle>
+              <CardTitle>Checks (Up vs Down)</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="h-64 w-full">
+              <div className="h-60 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={bucketSeries}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#26323F" />
@@ -438,58 +432,6 @@ export function MonitorDetailPage({
                     <Bar dataKey="up" name="Up" stackId="a" fill="#22C55E" />
                     <Bar dataKey="down" name="Down" stackId="a" fill="#EF4444" />
                   </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Uptime Percentage Over Period */}
-          <Card className="lg:col-span-2">
-            <CardHeader>
-              <CardTitle>Uptime Percentage Over Selected Period</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="h-56 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={bucketSeries}>
-                    <defs>
-                      <linearGradient id="uptimeGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#22C55E" stopOpacity={0.3} />
-                        <stop offset="95%" stopColor="#22C55E" stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#26323F" />
-                    <XAxis
-                      dataKey="label"
-                      stroke="#9AA7B2"
-                      fontSize={11}
-                      tickLine={false}
-                    />
-                    <YAxis
-                      domain={[0, 100]}
-                      stroke="#9AA7B2"
-                      fontSize={11}
-                      tickLine={false}
-                      unit="%"
-                    />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: '#171E26',
-                        borderColor: '#26323F',
-                        borderRadius: '8px',
-                        fontSize: '12px',
-                        color: '#F5F7FA',
-                      }}
-                    />
-                    <Area
-                      type="monotone"
-                      dataKey="uptimePct"
-                      name="Uptime %"
-                      stroke="#22C55E"
-                      strokeWidth={2}
-                      fill="url(#uptimeGrad)"
-                    />
-                  </AreaChart>
                 </ResponsiveContainer>
               </div>
             </CardContent>

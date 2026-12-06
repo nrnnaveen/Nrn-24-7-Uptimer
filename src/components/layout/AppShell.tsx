@@ -197,7 +197,7 @@ export function AppShell({
 
       {/* Main Content */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 border-b border-[#26323F] bg-[#101820]/95 backdrop-blur-xs px-4 sm:px-6 py-3">
+        <header className="sticky top-0 z-30 border-b border-[#26323F] bg-[#101820] px-4 sm:px-6 py-3">
           <div className="flex flex-wrap items-center justify-between gap-3 max-w-7xl mx-auto">
             <div className="flex items-center gap-3 min-w-0">
               <button
@@ -207,25 +207,19 @@ export function AppShell({
               >
                 <Menu className="h-4 w-4" />
               </button>
-              <div className="min-w-0">
-                <div className="flex items-center gap-2.5 flex-wrap">
-                  <p className="text-sm font-semibold text-[#F5F7FA] truncate">
-                    Welcome back
-                    {user?.email ? `, ${user.email.split('@')[0]}` : ''}
-                  </p>
-                  {statusBadge}
-                </div>
-                <p className="text-xs text-[#9AA7B2] flex items-center gap-1.5 mt-0.5">
+              <div className="flex items-center gap-3 flex-wrap min-w-0">
+                {statusBadge}
+                <span className="text-xs text-[#9AA7B2] flex items-center gap-1.5 font-mono">
                   <Clock className="h-3 w-3 shrink-0" />
                   <span>{formattedClock}</span>
-                </p>
+                </span>
               </div>
             </div>
 
             {onAddMonitor && (
               <Button onClick={onAddMonitor} size="sm" className="shrink-0">
                 <Plus className="h-4 w-4" />
-                Add New Monitor
+                Add Monitor
               </Button>
             )}
           </div>

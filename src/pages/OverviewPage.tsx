@@ -1,11 +1,6 @@
 import {
-  Activity,
   AlertTriangle,
-  ArrowDownCircle,
-  ArrowUpCircle,
-  Gauge,
   Globe,
-  PauseCircle,
   Plus,
   RefreshCw,
 } from 'lucide-react';
@@ -56,37 +51,31 @@ export function OverviewPage({
     {
       label: 'Total Monitors',
       value: summary.total.toString(),
-      icon: Globe,
-      accent: 'text-[#2BABC4]',
+      accent: 'text-[#F5F7FA]',
     },
     {
       label: 'Currently Up',
       value: summary.up.toString(),
-      icon: ArrowUpCircle,
       accent: 'text-[#22C55E]',
     },
     {
       label: 'Currently Down',
       value: summary.down.toString(),
-      icon: ArrowDownCircle,
-      accent: summary.down > 0 ? 'text-[#EF4444]' : 'text-[#9AA7B2]',
+      accent: summary.down > 0 ? 'text-[#EF4444]' : 'text-[#F5F7FA]',
     },
     {
-      label: 'Paused Monitors',
+      label: 'Paused',
       value: summary.paused.toString(),
-      icon: PauseCircle,
       accent: 'text-[#9AA7B2]',
     },
     {
-      label: 'Avg Response Time',
+      label: 'Avg Response',
       value: formatResponseTime(summary.avgResponseMs),
-      icon: Gauge,
-      accent: 'text-[#2BABC4]',
+      accent: 'text-[#F5F7FA]',
     },
     {
-      label: 'Overall Uptime (24h)',
+      label: 'Uptime (24h)',
       value: formatUptime(summary.overallUptime),
-      icon: Activity,
       accent:
         summary.overallUptime === null
           ? 'text-[#9AA7B2]'
@@ -101,12 +90,7 @@ export function OverviewPage({
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
-        <div>
-          <h1 className="text-lg font-semibold text-[#F5F7FA]">Overview</h1>
-          <p className="text-xs text-[#9AA7B2]">
-            Real-time status of your deployed applications and keep-alive schedules.
-          </p>
-        </div>
+        <h1 className="text-lg font-semibold text-[#F5F7FA]">Overview</h1>
         <Button
           variant="outline"
           size="sm"
@@ -125,31 +109,25 @@ export function OverviewPage({
         </div>
       )}
 
-      {/* Summary Cards */}
+      {/* Summary Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
         {loading
           ? Array.from({ length: 6 }).map((_, idx) => (
-              <Card key={idx} className="p-4 space-y-2">
-                <Skeleton className="h-3 w-24" />
-                <Skeleton className="h-7 w-16" />
+              <Card key={idx} className="p-3.5 space-y-2">
+                <Skeleton className="h-3 w-20" />
+                <Skeleton className="h-6 w-14" />
               </Card>
             ))
-          : statsCards.map((card) => {
-              const Icon = card.icon;
-              return (
-                <Card key={card.label} className="p-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-medium text-[#9AA7B2]">
-                      {card.label}
-                    </span>
-                    <Icon className={`h-4 w-4 shrink-0 ${card.accent}`} />
-                  </div>
-                  <p className="text-xl font-semibold tracking-tight text-[#F5F7FA] mt-2 font-mono">
-                    {card.value}
-                  </p>
-                </Card>
-              );
-            })}
+          : statsCards.map((card) => (
+              <Card key={card.label} className="p-3.5">
+                <span className="text-[11px] font-medium text-[#9AA7B2] block">
+                  {card.label}
+                </span>
+                <p className={`text-lg font-semibold tracking-tight mt-1 font-mono ${card.accent === 'text-[#2BABC4]' || card.accent === 'text-[#9AA7B2]' ? 'text-[#F5F7FA]' : card.accent}`}>
+                  {card.value}
+                </p>
+              </Card>
+            ))}
       </div>
 
       {/* Monitors Section */}
