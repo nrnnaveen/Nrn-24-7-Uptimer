@@ -1,0 +1,25 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Dependencies
+node_modules
+
+# Build output
+dist
+dist-ssr
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Editor & OS
+.DS_Store
+*.local
+.vscode/*
+!.vscode/extensions.json
+
+# Supabase local
+supabase/.temp

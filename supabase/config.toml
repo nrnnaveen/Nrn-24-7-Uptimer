@@ -1,0 +1,7 @@
+project_id = "nrn-24-7-uptime"
+
+[functions.run-checks]
+verify_jwt = false
+
+[functions.check-monitor]
+verify_jwt = true
