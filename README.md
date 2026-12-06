@@ -1,128 +1,87 @@
-# Nrn 24/7 Uptime — Website Uptime Monitoring & Keep-Alive Platform
+<div align="center">
+  <img src="./docs/banner.jpg" alt="Nrn 24/7 Uptime Banner" width="100%" />
 
-Nrn 24/7 Uptime is a lightweight, production-ready website uptime monitoring and keep-alive SaaS platform built with **React, TypeScript, Vite, Tailwind CSS, Recharts, and Supabase** (Auth, PostgreSQL, RLS, Edge Functions, Vault, and `pg_cron`).
+  <br />
+  <br />
 
-It is designed for developers who want to register deployed web applications (such as Render free-tier services), check them automatically every **2, 5, or 10 minutes** from the cloud, and keep them responsive even when their laptop is closed.
+  <h1>Nrn 24/7 Uptime</h1>
+  <p>
+    <strong>Lightweight, cloud-native website uptime monitoring &amp; keep-alive platform.</strong><br />
+    Keep your deployed apps awake, fast, and continuously monitored — even when your laptop is off.
+  </p>
+
+  <p>
+    <img src="https://img.shields.io/badge/React-19-2BABC4?style=for-the-badge&logo=react&logoColor=white" alt="React 19" />
+    <img src="https://img.shields.io/badge/TypeScript-5.8-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+    <img src="https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
+    <img src="https://img.shields.io/badge/Supabase-Postgres_%2B_Edge-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white" alt="Supabase" />
+    <img src="https://img.shields.io/badge/Vercel-Frontend-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Vercel" />
+  </p>
+</div>
+
+---
+
+## Overview
+
+**Nrn 24/7 Uptime** is a modern, developer-focused uptime monitor and keep-alive engine inspired by UptimeRobot and Better Stack.
+
+Many free-tier cloud platforms (such as Render) spin down web services after periods of inactivity, causing 30–50 second cold starts for visitors. **Nrn 24/7 Uptime** solves this by dispatching automated HTTP `GET` checks on a **2-minute, 5-minute, or 10-minute** schedule directly from Supabase Edge Functions — completely independent of your browser.
+
+---
+
+## Key Features
+
+- **True Cloud-Based Monitoring** — Runs 24/7 via a centralized `pg_cron` scheduler and Supabase Edge Functions. Closing the dashboard or shutting down your machine never interrupts checks.
+- **Per-Monitor Scheduling** — Each website retains its own interval (`2m`, `5m`, or `10m`) and custom expected HTTP status codes (defaulting to `2xx` and `3xx`).
+- **Real-Time Dashboard & Analytics** — Track live operational status, response latency (`ms`), `24h` / `7d` / `30d` uptime percentages, and interactive Recharts visualizations.
+- **Paginated Check History & Events** — Inspect every recorded HTTP attempt, response code, latency, timeout, and status transition (`up`, `down`, `recovered`, `paused`, `manual_check`).
+- **Instant Manual Checks** — Trigger on-demand server-side checks (`Check Now`) with built-in cooldown protection.
+- **Multi-User Isolation** — Full Supabase Authentication with Row Level Security (RLS) so every user only accesses their own monitors, checks, and events.
+- **Responsive Dark UI** — Purpose-built dark-navy developer interface that works seamlessly across desktop, tablet, and mobile screens.
 
 ---
 
 ## Architecture
 
-- **Frontend (Vercel):** React 19 + TypeScript + Vite + Tailwind CSS + Recharts. Communicates with Supabase Auth, PostgreSQL (via Row Level Security), and the `check-monitor` Edge Function. Never runs monitoring intervals in the browser.
-- **Database (Supabase PostgreSQL):**
-  - `profiles`: User preferences (default interval, timezone, UI auto-refresh).
-  - `monitors`: Registered endpoints, intervals (`2`, `5`, `10` min), status (`pending`, `up`, `down`, `paused`), `next_check_at`, and `locked_until`.
-  - `monitor_checks`: Immutable check history (status, HTTP code, response time in ms, error message, timeout flag). Read-only for clients; written exclusively by `service_role` RPCs.
-  - `monitor_events`: Lifecycle and state-transition audit log (`created`, `up`, `down`, `recovered`, `paused`, `resumed`, `updated`, `manual_check`).
-- **Centralized Scheduler (`pg_cron` + `pg_net` + Vault):**
-  - One cron job runs every minute (`* * * * *`) and invokes the `run-checks` Edge Function with a secret stored in Supabase Vault.
-  - `claim_due_monitors()` uses `FOR UPDATE SKIP LOCKED` to atomically claim due monitors and prevent duplicate/overlapping executions.
-  - Each monitor retains its own `interval_minutes` and `next_check_at`.
-- **SSRF & Security Protections:**
-  - Only `http:` and `https:` URLs on standard web ports (`80`, `443`, `8080`, `8443`) are allowed.
-  - Blocks `localhost`, `.local`, `.internal`, private RFC1918/CGNAT/link-local IPv4 & IPv6 ranges, and cloud metadata endpoints (`169.254.169.254`, `metadata.google.internal`).
-  - Performs DNS resolution checks (`A` & `AAAA`) before connecting and re-validates every HTTP redirect hop (max 5 redirects).
-  - Enforces request timeouts (default 15s) and drains response bodies up to a 64KB cap.
+Instead of spawning separate cron jobs per website or relying on browser timers, **Nrn 24/7 Uptime** uses a single centralized 1-minute scheduler backed by PostgreSQL row-level locking:
 
----
-
-## Environment Variables
-
-Copy `.env.example` to `.env` for local frontend development:
-
-| Variable | Where | Description |
-| --- | --- | --- |
-| `VITE_SUPABASE_URL` | Frontend (Vercel / `.env`) | Your Supabase project URL (`https://<ref>.supabase.co`) |
-| `VITE_SUPABASE_ANON_KEY` | Frontend (Vercel / `.env`) | Your Supabase public anon key |
-| `SCHEDULER_SECRET` | Supabase Edge Function Secret & Vault | Long random secret authenticating `pg_cron` calls to `run-checks` |
-| `MONITOR_TIMEOUT_MS` | Supabase Edge Function Secret (optional) | HTTP check timeout in ms (default: `15000`) |
-| `MANUAL_CHECK_COOLDOWN_SECONDS` | Supabase Edge Function Secret (optional) | Cooldown between manual checks per monitor (default: `15`) |
-
-> **Security:** Never expose `SUPABASE_SERVICE_ROLE_KEY` or `SCHEDULER_SECRET` in frontend code or `VITE_*` variables.
-
----
-
-## Local Development
-
-```bash
-npm install
-cp .env.example .env
-# Fill in VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env
-npm run dev
+```mermaid
+flowchart LR
+  Cron["Supabase pg_cron (Every 1 min)"] -->|"Vault Secret"| Edge["Edge Function: run-checks"]
+  Edge -->|"FOR UPDATE SKIP LOCKED"| DB[("Supabase PostgreSQL")]
+  Edge -->|"Safe HTTP GET"| Targets["Deployed Apps (Render, etc.)"]
+  Edge -->|"Atomic RPC: record_monitor_check"| DB
+  User["Developer Browser"] -->|"Vercel SPA + Auth + RLS"| DB
+  User -->|"Manual Check (JWT)"| ManualEdge["Edge Function: check-monitor"]
+  ManualEdge -->|"Safe HTTP GET"| Targets
 ```
 
-### Running Checks & Tests
-
-```bash
-# TypeScript check
-npm run typecheck
-
-# ESLint
-npm run lint
-
-# Frontend unit tests (Vitest)
-npm test
-
-# Edge Function & SSRF unit tests (Deno)
-deno test --allow-net supabase/functions/_shared/
-
-# Production build
-npm run build
-```
+1. **Centralized Tick:** `pg_cron` invokes `run-checks` every minute using `pg_net` and a secret stored in Supabase Vault.
+2. **Zero Overlapping Checks:** `claim_due_monitors()` atomically claims due monitors with `FOR UPDATE SKIP LOCKED` and a short lease lock (`locked_until`).
+3. **Atomic Persistence:** Results, response times, transition events, and the next scheduled `next_check_at` are written transactionally via `record_monitor_check()`.
 
 ---
 
-## Supabase Setup (Backend, Database & Cron)
+## Security & Reliability
 
-1. **Create a Supabase Project** at [supabase.com](https://supabase.com).
-2. **Link the Supabase CLI** (or apply migrations via the SQL Editor):
-   ```bash
-   supabase login
-   supabase link --project-ref YOUR_PROJECT_REF
-   supabase db push
-   ```
-   This applies:
-   - `supabase/migrations/20260101000001_initial_schema.sql`
-   - `supabase/migrations/20260101000002_monitoring_rpcs.sql`
-3. **Generate & Set Edge Function Secrets:**
-   ```bash
-   # Example secret generation: openssl rand -hex 32
-   supabase secrets set SCHEDULER_SECRET="YOUR_GENERATED_HEX_SECRET"
-   supabase secrets set MONITOR_TIMEOUT_MS="15000"
-   supabase secrets set MANUAL_CHECK_COOLDOWN_SECONDS="15"
-   ```
-4. **Deploy Edge Functions:**
-   ```bash
-   supabase functions deploy run-checks --no-verify-jwt
-   supabase functions deploy check-monitor
-   ```
-5. **Configure Supabase Vault & Cron:**
-   - Open the **Supabase SQL Editor** in your dashboard.
-   - Open `supabase/cron_setup.sql`, replace `YOUR_PROJECT_REF` and `YOUR_SCHEDULER_SECRET` with your actual values, and execute it.
-   - This enables `pg_cron` and `pg_net`, stores your URL and secret in `vault.secrets`, and schedules `nrn-24-7-uptime-run-checks-every-minute` (`* * * * *`).
+| Protection | Implementation |
+| --- | --- |
+| **SSRF Defense** | Blocks `localhost`, `.local`, `.internal`, RFC1918/CGNAT/link-local IPv4 & IPv6 ranges, and cloud metadata endpoints (`169.254.169.254`). |
+| **DNS & Redirect Validation** | Resolves `A`/`AAAA` records before connecting and re-validates every HTTP redirect hop (up to 5 hops). |
+| **Resource Limits** | Enforces request timeouts, restricts non-web ports, and caps response body reads at 64 KB. |
+| **Database Isolation** | Strict RLS policies on all tables; `monitor_checks` and `monitor_events` are read-only to clients and written solely by `service_role` RPCs. |
 
 ---
 
-## Vercel Deployment (Frontend)
+## Tech Stack
 
-1. Push this repository to **GitHub**.
-2. Go to [vercel.com](https://vercel.com), click **Add New Project**, and import your GitHub repository.
-3. Vercel will detect Vite automatically (`vercel.json` is included for SPA rewrites and security headers).
-4. Add Environment Variables in Vercel Project Settings:
-   - `VITE_SUPABASE_URL`
-   - `VITE_SUPABASE_ANON_KEY`
-5. Click **Deploy**.
-6. In **Supabase Dashboard → Authentication → URL Configuration**, add your Vercel production URL (e.g., `https://nrn-24-7-uptime.vercel.app`) to **Site URL** and **Redirect URLs** so signup confirmations and password resets redirect properly.
+- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4, Radix UI, Lucide Icons, Recharts, Sonner
+- **Backend:** Supabase Auth, PostgreSQL, Row Level Security (RLS), Deno Edge Functions, `pg_cron`, `pg_net`, Supabase Vault
+- **Testing:** Vitest, Testing Library, Deno Test
+- **Hosting:** Vercel (Frontend) + Supabase (Backend & Scheduler)
 
 ---
 
-## Verifying Background Monitoring (With Browser Closed)
-
-1. Sign in to your deployed Nrn 24/7 Uptime app and add a monitor (e.g. a Render app URL) with a **2-minute** interval.
-2. Close the browser tab completely (or shut down your laptop).
-3. Wait 3–5 minutes, then reopen Nrn 24/7 Uptime and open the monitor's **Details** or **Monitoring History** page.
-4. You will see new check records populated automatically by `pg_cron` → `run-checks` with UTC timestamps displayed in your local timezone.
-5. You can also verify execution in Supabase SQL Editor:
-   ```sql
-   SELECT * FROM cron.job_run_details ORDER BY start_time DESC LIMIT 10;
-   ```
+<div align="center">
+  <sub>Built with React, TypeScript, and Supabase · <strong>Nrn 24/7 Uptime</strong></sub>
+</div>
